@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="画面の停止と、AIの処理が実際に止まる瞬間を比べる。Sentryで追跡した6回の実測ログを使った日本語デモ。">
+<title>Ghostwork | 停止後に残るAIの仕事</title>
+<link rel="stylesheet" href="style.css"><script defer src="data.js"></script><script defer src="replay.js"></script></head>
+<body>
+<header><div class="brand"><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true"><path fill="#6751e7" d="M2 32V15C2 -3 31 -3 31 15V32Q30 35 26 31T19 31T12 31T5 31Q2 34 2 32"/><g fill="white"><ellipse cx="16" cy="15" rx="3" ry="4"/><ellipse cx="25" cy="15" rx="3" ry="4"/></g></svg>Ghostwork</div>
+<nav><a href="#evidence">実測結果</a><a href="https://github.com/family36/ghostwork">GitHub ↗</a></nav></header>
+<main>
+<div class="intro">
+<div><div class="kicker">AGENT TRACING &nbsp; / &nbsp; 実測ログの再生</div>
+<h1>「停止」のあとも、<br class="mobile"><em>AIは働いていた。</em></h1>
+<p>リリース可否を調べているAIに、途中で停止を指示します。<br>画面に「停止済み」と出たあと、裏側で何が起きるでしょうか。</p></div>
+<div class="illustration" aria-hidden="true">
+<svg viewBox="0 0 260 156" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<g stroke="#cec7f4" stroke-width="2" stroke-dasharray="4 7"><path d="M14 54h164M4 85h152M35 114h134"/></g>
+<path d="M83 117C120 91 77 14 154 12C226 9 198 91 243 104Q235 126 205 113Q188 143 161 120Q138 146 115 119Q92 130 83 117Z" fill="#d8d1ff" stroke="#33256e" stroke-width="3"/>
+<path d="M66 107C103 81 60 4 137 2C209 -1 181 81 226 94Q218 116 188 103Q171 133 144 110Q121 136 98 109Q75 120 66 107Z" transform="translate(0 6)" fill="#7962f6" stroke="#33256e" stroke-width="3"/>
+<g fill="white"><ellipse cx="116" cy="54" rx="12" ry="16"/><ellipse cx="147" cy="54" rx="12" ry="16"/></g><g fill="#251f44"><ellipse cx="111" cy="55" rx="5" ry="8"/><ellipse cx="142" cy="55" rx="5" ry="8"/></g>
+<path d="M42 25v20M32 35h20M212 18v16M204 26h16M54 127v16M46 135h16" stroke="#7962f6" stroke-width="4"/>
+<rect x="176" y="85" width="62" height="62" rx="19" fill="#ff7459" stroke="#33256e" stroke-width="3" transform="rotate(9 207 116)"/><rect x="195" y="104" width="24" height="24" rx="4" fill="#fff" transform="rotate(9 207 116)"/>
+</svg></div></div>
+<section class="console" aria-label="停止操作の再現">
+<div class="controls"><div><div class="cap">停止するタイミング</div><div id="choices" role="group" aria-label="実験を選択">
+<button data-t="1.5">1.5秒後</button><button data-t="2.5">2.5秒後</button><button data-t="3.5" aria-pressed="true">3.5秒後</button></div></div>
+<div class="action"><div id="status" role="status"></div><button id="stop"><i></i>STOP</button></div></div>
+<div class="plot">
+<div class="scale"><span>経過時間</span><div id="axis"></div></div>
+<div id="lanes"></div>
+<div class="foot"><div class="keys"><span>停止前に開始</span><span>停止後に開始</span></div><span id="clock"></span></div>
+</div>
+<div id="message"></div>
+</section>
+<p class="note">実測した停止時点から4倍速で再生します。AIへの新規リクエストや課金は発生しません。</p>
+<section id="evidence"><div class="kicker">MEASUREMENTS &nbsp; / &nbsp; 実測結果</div>
+<h2>停止後に始まった処理を比べる</h2>
+<p id="caption"></p>
+<div class="tablewrap"><table><thead><tr><th>計測項目</th><th>修正前</th><th>修正後</th></tr></thead><tbody></tbody></table></div>
+<details><summary>この実験の処理を1件ずつ見る</summary><div id="log"></div></details>
+<div class="finding"><div><span>修正前の3回を合算</span><strong id="percent"></strong></div><p id="total"></p></div>
+</section>
+<section class="method"><h2>どうやって止めたのか</h2>
+<p>修正前は、利用者の画面の更新だけを止める不具合を意図的に再現しました。修正後は、処理を担当するプログラムにも停止要求を伝え、次の処理へ進む前に確認します。</p>
+<p>架空のリリース案件を使い、同じ手順で停止時刻を3通りに変えて修正前後を1回ずつ測定しました。停止要求をサーバーが受け取った時刻をSentryに記録し、それより後に始まった処理だけを集計しています。</p>
+<p>停止時に進行中だった呼び出しは集計外です。修正後のゼロは、モデル提供側の処理や請求がすべて止まったことを保証しません。費用は実験時の設定単価（100万トークンあたり入力8ドル、出力40ドル）での試算です。</p>
+<div class="sources"><a href="https://github.com/family36/ghostwork/blob/main/results/summary.csv">元の集計表 ↗</a><a href="https://youtu.be/Y8kuRtPemUA">実演動画 ↗</a><a href="https://dev.to/family36/i-clicked-stop-my-ai-agent-kept-spending-money-3k18">技術記事（英語）↗</a></div></section>
+</main><footer>Ghostwork &nbsp; / &nbsp; 2026.12.13 &nbsp; · &nbsp; OpenAI gpt-6.3-astra &nbsp; · &nbsp; Sentry</footer>
+</body></html>
