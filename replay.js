@@ -20,8 +20,8 @@ $('total').textContent='修正前に記録された全'+fmt(summary.all)+'トー
 let selected='3.5',frame,playing=false,finished=false,lanes,limit,origin,delay
 function evidence(pair){
  const a=measure(pair.leaky),b=measure(pair.fixed)
- $('caption').textContent='開始から約'+selected+'秒後に停止を要求した2回の実測値です。'
- const rows=[['AI呼び出し',a.calls+' 回',b.calls+' 回'],['ツール実行',a.tools+' 回',b.tools+' 回'],['使用トークン',fmt(a.tokens),fmt(b.tokens)],['推定費用（米ドル）','$'+a.usd.toFixed(6),'$'+b.usd.toFixed(6)],['処理停止まで',seconds(a.delay),b.delay.toFixed(3)+' ms']]
+ $('caption').textContent='調査開始から約'+selected+'秒後に停止した場合。AIへの依頼と、資料の検索や集計などの作業を別々に数えました。'
+ const rows=[['AIへの追加依頼',a.calls+' 件',b.calls+' 件'],['検索・集計など',a.tools+' 件',b.tools+' 件'],['AI使用量（トークン）',fmt(a.tokens),fmt(b.tokens)],['推定費用（米ドル）','$'+a.usd.toFixed(6),'$'+b.usd.toFixed(6)],['処理停止まで',seconds(a.delay),b.delay.toFixed(3)+' ミリ秒']]
  document.querySelector('tbody').innerHTML=rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
  $('log').innerHTML=[pair.leaky,pair.fixed].map((r,i)=>'<h3>'+(i?'修正後':'修正前')+' ・ 停止受理 '+(r.stop/1000).toFixed(4)+' 秒</h3>'+r.spans.map(([name,start,end])=>{
  const after=start>r.stop
@@ -45,7 +45,7 @@ function draw(t,started){
  $('clock').textContent='停止から +'+(t/1000).toFixed(2)+'s'
  if(done){
   const m=measure(lanes[0].run)
-  $('message').textContent='修正前は停止後も'+seconds(m.delay)+'間動き、AIを'+m.calls+'回、ツールを'+m.tools+'回呼び出しました。修正後は新しい処理が0件でした。'
+  $('message').textContent='修正前はさらに'+seconds(m.delay)+'間、調査が続きました。修正後は、AIへの追加依頼'+m.calls+'件と検索・集計など'+m.tools+'件をすべて防げました。'
  }
 }
 function prepare(value){
@@ -82,7 +82,7 @@ function prepare(value){
  })
  $('stop').innerHTML='<i></i> STOP';$('stop').className=''
  $('status').className='';$('status').textContent='画面：調査中'
- $('message').textContent='停止直前で一時停止しています。STOP を押して、上下の処理の違いを見比べてください。'
+ $('message').textContent='上は画面だけが止まる場合、下は裏側にも停止指示が届く場合です。STOP を押すと、停止後に始まった作業がオレンジ色で表示されます。'
  draw(0,false);evidence(pair)
 }
 function play(){

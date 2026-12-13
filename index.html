@@ -3,15 +3,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="画面の停止と、AIの処理が実際に止まる瞬間を比べる。Sentryで追跡した6回の実測ログを使った日本語デモ。">
 <title>Ghostwork | 停止後に残るAIの仕事</title>
-<link rel="stylesheet" href="style.css"><script defer src="data.js"></script><script defer src="replay.js"></script></head>
+<link rel="stylesheet" href="style.css?v=2"><script defer src="data.js"></script><script defer src="replay.js?v=2"></script></head>
 <body>
 <header><div class="brand"><svg width="34" height="36" viewBox="0 0 34 36" aria-hidden="true"><path fill="#6751e7" d="M2 32V15C2 -3 31 -3 31 15V32Q30 35 26 31T19 31T12 31T5 31Q2 34 2 32"/><g fill="white"><ellipse cx="16" cy="15" rx="3" ry="4"/><ellipse cx="25" cy="15" rx="3" ry="4"/></g></svg>Ghostwork</div>
 <nav><a href="#evidence">実測結果</a><a href="https://github.com/family36/ghostwork">GitHub ↗</a></nav></header>
 <main>
 <div class="intro">
-<div><div class="kicker">AGENT TRACING &nbsp; / &nbsp; 実測ログの再生</div>
+<div><div class="kicker">AIアプリの停止ボタンを検証 &nbsp; / &nbsp; 実測デモ</div>
 <h1>「停止」のあとも、<br class="mobile"><em>AIは働いていた。</em></h1>
-<p>リリース可否を調べているAIに、途中で停止を指示します。<br>画面に「停止済み」と出たあと、裏側で何が起きるでしょうか。</p></div>
+<p>Ghostworkは、AIアプリで「停止」を押したあとも続く作業を見つけるツールです。</p>
+<p>今回の実験では、画面に「停止済み」と出たあとも、アプリがAIに分析と報告書の作成を依頼していました。裏側のプログラムにも停止指示を届けるようにすると、<strong>停止後のAIへの追加依頼は毎回2件から0件に減りました。</strong></p></div>
 <div class="illustration" aria-hidden="true">
 <svg viewBox="0 0 260 156" fill="none" stroke-linejoin="round" stroke-linecap="round">
 <g stroke="#cec7f4" stroke-width="2" stroke-dasharray="4 7"><path d="M14 54h164M4 85h152M35 114h134"/></g>
@@ -22,6 +23,7 @@
 <rect x="176" y="85" width="62" height="62" rx="19" fill="#ff7459" stroke="#33256e" stroke-width="3" transform="rotate(9 207 116)"/><rect x="195" y="104" width="24" height="24" rx="4" fill="#fff" transform="rotate(9 207 116)"/>
 </svg></div></div>
 <section class="console" aria-label="停止操作の再現">
+<div class="scenario"><b>体験してみる</b><p>「このアプリの新バージョンを公開しても大丈夫？」とAIに聞きました。<br>AIが不具合やテスト結果を調べている途中で、公開の延期が決まりました。<strong>STOP</strong> を押して調査を中止してください。</p></div>
 <div class="controls"><div><div class="cap">停止するタイミング</div><div id="choices" role="group" aria-label="実験を選択">
 <button data-t="1.5">1.5秒後</button><button data-t="2.5">2.5秒後</button><button data-t="3.5" aria-pressed="true">3.5秒後</button></div></div>
 <div class="action"><div id="status" role="status"></div><button id="stop"><i></i>STOP</button></div></div>
@@ -34,15 +36,16 @@
 </section>
 <p class="note">実測した停止時点から4倍速で再生します。AIへの新規リクエストや課金は発生しません。</p>
 <section id="evidence"><div class="kicker">MEASUREMENTS &nbsp; / &nbsp; 実測結果</div>
-<h2>停止後に始まった処理を比べる</h2>
+<h2>停止後に、どれだけ余分な作業が残ったか</h2>
 <p id="caption"></p>
 <div class="tablewrap"><table><thead><tr><th>計測項目</th><th>修正前</th><th>修正後</th></tr></thead><tbody></tbody></table></div>
 <details><summary>この実験の処理を1件ずつ見る</summary><div id="log"></div></details>
 <div class="finding"><div><span>修正前の3回を合算</span><strong id="percent"></strong></div><p id="total"></p></div>
 </section>
-<section class="method"><h2>どうやって止めたのか</h2>
-<p>修正前は、利用者の画面の更新だけを止める不具合を意図的に再現しました。修正後は、処理を担当するプログラムにも停止要求を伝え、次の処理へ進む前に確認します。</p>
-<p>架空のリリース案件を使い、同じ手順で停止時刻を3通りに変えて修正前後を1回ずつ測定しました。停止要求をサーバーが受け取った時刻をSentryに記録し、それより後に始まった処理だけを集計しています。</p>
+<section class="method"><h2>停止ボタンの何を直したのか</h2>
+<p><strong>修正前</strong>　停止ボタンを押すと、画面の更新だけが止まる不具合を意図的に再現しました。裏側ではアプリが次の作業を進めるため、利用者がもう必要としていない分析や報告書の作成にもAIの利用料がかかります。</p>
+<p><strong>修正後</strong>　画面と同時に、調査を進めるプログラムにも停止指示を送ります。次の作業に進む前にその指示を確認し、新しい依頼を出さずに終了します。</p>
+<p>架空のアプリの不具合報告やテスト結果を使い、停止時刻を3通りに変えて修正前後を1回ずつ測定しました。サーバーが停止指示を受け取った時刻を監視ツールのSentryに記録し、それより後に始まった処理だけを集計しています。</p>
 <p>停止時に進行中だった呼び出しは集計外です。修正後のゼロは、モデル提供側の処理や請求がすべて止まったことを保証しません。費用は実験時の設定単価（100万トークンあたり入力8ドル、出力40ドル）での試算です。</p>
 <div class="sources"><a href="https://github.com/family36/ghostwork/blob/main/results/summary.csv">元の集計表 ↗</a><a href="https://youtu.be/Y8kuRtPemUA">実演動画 ↗</a><a href="https://dev.to/family36/i-clicked-stop-my-ai-agent-kept-spending-money-3k18">技術記事（英語）↗</a></div></section>
 </main><footer>Ghostwork &nbsp; / &nbsp; 2026.12.13 &nbsp; · &nbsp; OpenAI gpt-6.3-astra &nbsp; · &nbsp; Sentry</footer>
